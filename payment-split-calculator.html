@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Payment Split</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f6f8;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 40px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 24px;
+    color: #1f2933;
+    margin-bottom: 12px;
+  }
+
+  .description {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .input-group {
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  input[type="number"]:focus {
+    border-color: #4f46e5;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #4f46e5;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  button:hover {
+    background-color: #4338ca;
+  }
+
+  .percent-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .percent-btn {
+    flex: 1;
+    width: auto;
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    font-weight: 600;
+  }
+
+  .percent-btn:hover {
+    background-color: #e5e7eb;
+  }
+
+  .percent-btn.active {
+    background-color: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+  }
+
+  .percent-btn.active:hover {
+    background-color: #4338ca;
+  }
+
+  #results {
+    margin-top: 24px;
+    text-align: left;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 15px;
+    color: #1f2933;
+  }
+
+  .result-row + .result-row {
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .result-label {
+    color: #6b7280;
+  }
+
+  .result-value {
+    font-weight: 700;
+    color: #1f2933;
+  }
+
+  .grand-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 4px;
+    margin-top: 6px;
+    border-top: 2px solid #1f2933;
+    font-size: 16px;
+  }
+
+  .grand-total-label {
+    font-weight: 700;
+    color: #1f2933;
+  }
+
+  .grand-total-value {
+    font-weight: 800;
+    font-size: 18px;
+    color: #4f46e5;
+  }
+
+  .footer-note {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #9ca3af;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 28px 20px;
+      border-radius: 14px;
+    }
+
+    h1 {
+      font-size: 20px;
+    }
+
+    .description {
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .percent-group {
+      gap: 8px;
+    }
+
+    .percent-btn,
+    button {
+      padding: 12px 10px;
+      font-size: 15px;
+      min-height: 44px;
+    }
+
+    .grand-total-value {
+      font-size: 16px;
+    }
+
+    .result-label,
+    .grand-total-label {
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Project Payment Split</h1>
+    <p class="description">Enter your project price to instantly split the advance, balance, and GST.</p>
+
+    <div class="input-group">
+      <label for="projectPrice">Project Price</label>
+      <input type="number" id="projectPrice" placeholder="Enter project price">
+    </div>
+
+    <div class="percent-group">
+      <button class="percent-btn" data-percent="25" type="button">25%</button>
+      <button class="percent-btn active" data-percent="40" type="button">40%</button>
+      <button class="percent-btn" data-percent="50" type="button">50%</button>
+    </div>
+
+    <button id="calculateBtn">Calculate</button>
+
+    <div id="results"></div>
+
+    <p class="footer-note">Made by Shibu with Claude Code</p>
+  </div>
+
+<script>
+  let selectedPercent = 40;
+
+  function formatRupees(amount) {
+    return '₹' + amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function calculate() {
+    const input = document.getElementById('projectPrice');
+    const resultsDiv = document.getElementById('results');
+    const rawValue = input.value.trim();
+    let price = parseFloat(rawValue);
+
+    if (rawValue === '' || isNaN(price)) {
+      price = 0;
+    }
+
+    const advance = price * (selectedPercent / 100);
+    const balance = price * ((100 - selectedPercent) / 100);
+    const gst = price * 0.18;
+    const grandTotal = price + gst;
+
+    resultsDiv.innerHTML = `
+      <div class="result-row">
+        <span class="result-label">Advance Payment (${selectedPercent}%) — collect now</span>
+        <span class="result-value">${formatRupees(advance)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Balance Payment (${100 - selectedPercent}%) — collect on delivery</span>
+        <span class="result-value">${formatRupees(balance)}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">GST (18%)</span>
+        <span class="result-value">${formatRupees(gst)}</span>
+      </div>
+      <div class="grand-total-row">
+        <span class="grand-total-label">Grand Total (Price + GST)</span>
+        <span class="grand-total-value">${formatRupees(grandTotal)}</span>
+      </div>
+    `;
+  }
+
+  document.getElementById('calculateBtn').addEventListener('click', calculate);
+  document.getElementById('projectPrice').addEventListener('input', calculate);
+
+  // Show ₹0.00 results on initial load
+  calculate();
+
+  document.querySelectorAll('.percent-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.percent-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      selectedPercent = parseInt(btn.dataset.percent, 10);
+      calculate();
+    });
+  });
+</script>
+
+</body>
+</html>
